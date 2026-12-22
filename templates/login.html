@@ -1,0 +1,21 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<title>Sign in</title>
+<link rel="stylesheet" href="{{ url_for('static', filename='admin.css') }}">
+</head>
+<body class="login">
+<form method="post" class="login-box">
+  <h1>Portfolio admin</h1>
+  <p class="mute">Only you can see this page.</p>
+  {% if error %}<p class="err">{{ error }}</p>{% endif %}
+  <label>Password
+    <input type="password" name="password" autofocus autocomplete="current-password" required>
+  </label>
+  <button class="btn primary" type="submit">Sign in</button>
+</form>
+</body>
+</html>

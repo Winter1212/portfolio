@@ -1,0 +1,106 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<title>Portfolio admin</title>
+<link rel="stylesheet" href="{{ url_for('static', filename='admin.css') }}">
+</head>
+<body>
+<header class="top">
+  <strong>Portfolio admin</strong>
+  <span class="badge" id="mode"></span>
+  <span class="grow"></span>
+  <a class="btn" href="/" target="_blank">View public site ↗</a>
+  <form method="post" action="{{ url_for('admin.logout') }}">
+    <input type="hidden" name="csrf" value="{{ csrf }}">
+    <button class="btn">Sign out</button>
+  </form>
+</header>
+
+<div class="tabs">
+  <button class="tab active" data-tab="works">Works</button>
+  <button class="tab" data-tab="settings">Profile &amp; settings</button>
+</div>
+
+<main>
+<section id="tab-works">
+  <div class="panel">
+    <h2>Add work</h2>
+    <div class="drop" id="drop">
+      <p><strong>Drop photos or videos here</strong> or <label class="link">browse<input type="file" id="files" multiple hidden
+        accept="image/*,video/mp4,video/quicktime,video/webm,.mp4,.mov,.m4v,.webm"></label></p>
+      <p class="mute small">Originals are stored in full size. A small preview is made for the gallery.</p>
+    </div>
+    <div class="row">
+      <label>Category for these uploads
+        <select id="up-cat"></select>
+      </label>
+      <label class="grow">Or add a YouTube / Vimeo link
+        <span class="inline"><input id="embed-url" placeholder="https://youtu.be/…"><button class="btn" id="embed-add">Add</button></span>
+      </label>
+    </div>
+    <ul id="queue" class="queue"></ul>
+  </div>
+
+  <div class="bar">
+    <h2>Your works <span class="mute" id="count"></span></h2>
+    <select id="filter"></select>
+  </div>
+  <p class="mute small">Tip: drag cards to change the order shown to clients.</p>
+  <div id="list" class="list"></div>
+</section>
+
+<section id="tab-settings" hidden>
+  <form id="settings" class="panel form">
+    <h2>Profile</h2>
+    <div class="portrait-row">
+      <img id="portrait-img" alt="">
+      <div>
+        <label class="btn">Upload portrait<input type="file" id="portrait" accept="image/jpeg,image/png,image/webp" hidden></label>
+        <button type="button" class="btn" id="portrait-rm">Remove</button>
+      </div>
+    </div>
+    <label>Name<input name="name" maxlength="80"></label>
+    <label>Tagline<input name="tagline" maxlength="160"></label>
+    <label>About you<textarea name="about" rows="7" maxlength="4000"></textarea>
+      <span class="mute small">Leave a blank line between paragraphs.</span></label>
+    <div class="two">
+      <label>Email<input name="email" type="email"></label>
+      <label>Location<input name="location"></label>
+    </div>
+    <label>Accent colour<input name="accent" type="color"></label>
+    <h2>Links</h2>
+    <div class="two">
+      <label>Instagram<input name="instagram"></label>
+      <label>Behance<input name="behance"></label>
+      <label>YouTube<input name="youtube"></label>
+      <label>Facebook<input name="facebook"></label>
+      <label>LinkedIn<input name="linkedin"></label>
+      <label>TikTok<input name="tiktok"></label>
+      <label>Website<input name="website"></label>
+    </div>
+    <button class="btn primary" type="submit">Save changes</button>
+  </form>
+</section>
+</main>
+
+<dialog id="edit">
+  <form method="dialog" class="form" id="edit-form">
+    <h2>Edit work</h2>
+    <label>Title<input name="title" maxlength="120"></label>
+    <label>Category<select name="category" id="edit-cat"></select></label>
+    <label>Description<textarea name="description" rows="4" maxlength="2000"></textarea></label>
+    <div class="row">
+      <button class="btn primary" value="save">Save</button>
+      <button class="btn" value="cancel" formnovalidate>Cancel</button>
+    </div>
+  </form>
+</dialog>
+
+<div id="toast" class="toast" hidden></div>
+<script>window.ADMIN={csrf:{{ csrf|tojson }},api:{{ api_base|tojson }}};</script>
+<script src="{{ url_for('static', filename='admin.js') }}"></script>
+</body>
+</html>

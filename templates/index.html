@@ -1,0 +1,111 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{{ s.name }} — {{ s.tagline }}</title>
+<meta name="description" content="{{ s.tagline }}. Portfolio of {{ s.name }}.">
+<meta property="og:title" content="{{ s.name }} — Portfolio">
+<meta property="og:description" content="{{ s.tagline }}">
+{% if og_image %}<meta property="og:image" content="{{ og_image }}">{% endif %}
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,600&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="{{ url_for('static', filename='site.css') }}">
+<style>:root{--accent: {{ s.accent }};}</style>
+</head>
+<body>
+
+<header class="nav">
+  <a class="brand" href="#top">{{ s.name }}</a>
+  <nav>
+    <a href="#work">Work</a>
+    <a href="#about">About</a>
+    <a href="#contact">Contact</a>
+  </nav>
+</header>
+
+<section class="hero" id="top">
+  <p class="eyebrow">Portfolio</p>
+  <h1>{{ s.name }}</h1>
+  <p class="tagline">{{ s.tagline }}</p>
+  <div class="hero-cats">
+    {% for key, label in categories %}
+      {% if counts[key] %}<a href="#work" data-jump="{{ key }}">{{ label }} <sup>{{ counts[key] }}</sup></a>{% endif %}
+    {% endfor %}
+  </div>
+</section>
+
+<main id="work">
+  <div class="filters" role="tablist">
+    <button class="chip active" data-filter="all">All <sup>{{ works|length }}</sup></button>
+    {% for key, label in categories %}
+      {% if counts[key] %}<button class="chip" data-filter="{{ key }}">{{ label }} <sup>{{ counts[key] }}</sup></button>{% endif %}
+    {% endfor %}
+  </div>
+
+  {% if works %}
+  <div class="grid" id="grid">
+    {% for w in works %}
+    <figure class="card" data-cat="{{ w.category }}" data-i="{{ loop.index0 }}" tabindex="0"
+            {% if w.width and w.height %}style="aspect-ratio: {{ w.width }} / {{ w.height }}"{% endif %}>
+      {% if w.thumb_url %}
+        <img src="{{ w.thumb_url }}" alt="{{ w.title }}" loading="lazy" decoding="async">
+      {% else %}
+        <div class="noimg">{{ '▶' if w.type != 'image' else '' }}</div>
+      {% endif %}
+      {% if w.type != 'image' %}<span class="play">▶</span>{% endif %}
+      <figcaption>
+        <span class="t">{{ w.title }}</span>
+        <span class="c">{{ cat_names[w.category] }}</span>
+      </figcaption>
+    </figure>
+    {% endfor %}
+  </div>
+  {% else %}
+  <p class="empty">Work is on its way — check back soon.</p>
+  {% endif %}
+</main>
+
+<section class="about" id="about">
+  <div class="about-in">
+    {% if portrait %}<img class="portrait" src="{{ portrait }}" alt="{{ s.name }}" loading="lazy">{% endif %}
+    <div>
+      <p class="eyebrow">About</p>
+      <h2>Hello, I'm {{ s.name.split(' ')[0] }}.</h2>
+      <div class="bio">{% for p in s.about.split('\n\n') %}<p>{{ p }}</p>{% endfor %}</div>
+      <ul class="skills">
+        {% for key, label in categories %}<li>{{ label }}</li>{% endfor %}
+      </ul>
+    </div>
+  </div>
+</section>
+
+<section class="contact" id="contact">
+  <p class="eyebrow">Contact</p>
+  <h2>Let's work together.</h2>
+  {% if s.email %}<a class="mail" href="mailto:{{ s.email }}">{{ s.email }}</a>{% endif %}
+  {% if s.location %}<p class="loc">{{ s.location }}</p>{% endif %}
+  <div class="socials">
+    {% for k in ['instagram','behance','youtube','facebook','linkedin','tiktok','website'] %}
+      {% if s[k] %}<a href="{{ s[k] }}" target="_blank" rel="noopener noreferrer">{{ k|capitalize }}</a>{% endif %}
+    {% endfor %}
+  </div>
+</section>
+
+<footer>© {{ year }} {{ s.name }}</footer>
+
+<div class="lb" id="lb" hidden aria-modal="true" role="dialog">
+  <button class="lb-x" aria-label="Close">✕</button>
+  <button class="lb-nav prev" aria-label="Previous">‹</button>
+  <button class="lb-nav next" aria-label="Next">›</button>
+  <div class="lb-stage" id="stage"></div>
+  <div class="lb-cap"><strong id="lbt"></strong><span id="lbc"></span><p id="lbd"></p>
+    <a id="lbo" target="_blank" rel="noopener">Open full size ↗</a></div>
+</div>
+
+<script id="works-data" type="application/json">{{ works|tojson }}</script>
+<script>window.CAT_NAMES={{ cat_names|tojson }};</script>
+<script src="{{ url_for('static', filename='site.js') }}"></script>
+</body>
+</html>
