@@ -17,7 +17,7 @@
       const full = new Image();
       full.onload = () => { el.src = w.full_url; };                        // …then full size
       full.src = w.full_url;
-      el.alt = w.title;
+      el.alt = window.CAT_NAMES[w.category] || '';
     } else if (w.type === 'video') {
       el = document.createElement('video');
       el.src = w.full_url; el.controls = true; el.autoplay = true; el.playsInline = true;
@@ -29,8 +29,6 @@
       el.referrerPolicy = 'strict-origin-when-cross-origin';
     }
     stage.appendChild(el);
-    document.getElementById('lbt').textContent = w.title;
-    document.getElementById('lbc').textContent = window.CAT_NAMES[w.category] || '';
     document.getElementById('lbd').textContent = w.description || '';
     const o = document.getElementById('lbo');
     o.hidden = w.type === 'embed';

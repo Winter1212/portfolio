@@ -194,17 +194,49 @@
     } catch (er) { toast(er.message, true); }
   });
 
+  // ---------- software & tools (with logos) ----------
+  let tools = [];
+  function renderTools() {
+    const box = $('#tools-list'); box.innerHTML = '';
+    tools.forEach((t, i) => {
+      const row = document.createElement('div'); row.className = 'toolrow';
+      const lg = document.createElement('label'); lg.className = 'logo'; lg.title = 'Upload logo';
+      lg.innerHTML = t.logo_url ? '<img alt="" src="' + esc(t.logo_url) + '">' : '+';
+      const f = document.createElement('input'); f.type = 'file'; f.hidden = true;
+      f.accept = 'image/png,image/jpeg,image/webp,image/svg+xml,.svg';
+      f.onchange = async () => {
+        const file = f.files[0]; if (!file) return;
+        try {
+          toast('Uploading logo…');
+          const p = await call('POST', '/presign', { kind: 'toollogo', filename: file.name, size: file.size });
+          await putFile(p.upload, file);
+          t.logo_key = p.key; t.logo_url = URL.createObjectURL(file); renderTools(); toast('Logo ready - press Save changes');
+        } catch (e) { toast(e.message, true); }
+      };
+      lg.appendChild(f);
+      const n = document.createElement('input'); n.type = 'text'; n.maxLength = 60; n.value = t.name; n.placeholder = 'e.g. Adobe Photoshop';
+      n.oninput = () => (t.name = n.value);
+      const x = document.createElement('button'); x.type = 'button'; x.className = 'btn x'; x.textContent = '✕'; x.title = 'Remove';
+      x.onclick = () => { tools.splice(i, 1); renderTools(); };
+      row.append(lg, n, x); box.appendChild(row);
+    });
+  }
+  $('#tool-add').onclick = () => { tools.push({ name: '', logo_key: '', logo_url: null }); renderTools(); box_focus(); };
+  function box_focus() { const r = document.querySelectorAll('#tools-list input[type=text]'); r.length && r[r.length - 1].focus(); }
+
   // ---------- settings ----------
   const sf = $('#settings');
-  const FIELDS = ['name', 'tagline', 'about', 'email', 'phone', 'education', 'software', 'interests', 'location', 'accent', 'instagram', 'behance', 'youtube', 'facebook', 'linkedin', 'tiktok', 'website'];
+  const FIELDS = ['name', 'tagline', 'about', 'email', 'phone', 'education', 'experience', 'languages', 'interests', 'location', 'accent', 'instagram', 'behance', 'youtube', 'facebook', 'linkedin', 'tiktok', 'website'];
   function fillSettings() {
     FIELDS.forEach(k => (sf.elements[k].value = state.settings[k] || ''));
+    tools = (state.settings.tools || []).map(t => ({ name: t.name, logo_key: t.logo_key || '', logo_url: t.logo_url || null })); renderTools();
     $('#portrait-img').src = state.settings.portrait_url || 'data:image/gif;base64,R0lGODlhAQABAAAAACH5BAEKAAEALAAAAAABAAEAAAICTAEAOw==';
   }
   sf.addEventListener('submit', async e => {
     e.preventDefault();
     const body = {}; FIELDS.forEach(k => (body[k] = sf.elements[k].value));
-    try { const r = await call('PUT', '/settings', body); state.settings = r.settings; toast('Profile saved'); }
+    body.tools = tools.filter(t => t.name.trim()).map(t => ({ name: t.name.trim(), logo_key: t.logo_key || '' }));
+    try { const r = await call('PUT', '/settings', body); state.settings = r.settings; fillSettings(); toast('Profile saved'); }
     catch (er) { toast(er.message, true); }
   });
   $('#portrait').onchange = async e => {

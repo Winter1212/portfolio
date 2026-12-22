@@ -65,9 +65,32 @@
       <h3 class="sub">Education</h3>
       <ul class="edu">{% for e in education %}<li>{{ e }}</li>{% endfor %}</ul>
       {% endif %}
-      {% if software %}
+      {% if experience %}
+      <h3 class="sub">Experience</h3>
+      <ol class="exp">
+        {% for x in experience %}
+        <li>
+          <span class="when">{{ x.when }}</span>
+          <div><strong>{{ x.role }}</strong><span class="org">{{ x.org }}</span>
+            {% if x.text %}<p>{{ x.text }}</p>{% endif %}</div>
+        </li>
+        {% endfor %}
+      </ol>
+      {% endif %}
+      {% if tools %}
       <h3 class="sub">Software &amp; tools</h3>
-      <ul class="tools">{% for t in software %}<li>{{ t }}</li>{% endfor %}</ul>
+      <ul class="tools">
+        {% for t in tools %}
+        <li{% if t.logo_url %} class="has-logo"{% endif %}>
+          {% if t.logo_url %}<img src="{{ t.logo_url }}" alt="" loading="lazy" decoding="async">{% endif %}
+          <span>{{ t.name }}</span>
+        </li>
+        {% endfor %}
+      </ul>
+      {% endif %}
+      {% if languages %}
+      <h3 class="sub">Languages</h3>
+      <ul class="langs">{% for l in languages %}<li><b>{{ l.name }}</b>{% if l.level %}<span>{{ l.level }}</span>{% endif %}</li>{% endfor %}</ul>
       {% endif %}
       {% if interests %}
       <h3 class="sub">Interests</h3>
@@ -97,12 +120,11 @@
           <figure class="card reveal" data-cat="{{ w.category }}" data-i="{{ works.index(w) }}" tabindex="0"
                   {% if w.width and w.height %}style="aspect-ratio: {{ w.width }} / {{ w.height }}"{% endif %}>
             {% if w.thumb_url %}
-              <img src="{{ w.thumb_url }}" alt="{{ w.title }}" loading="lazy" decoding="async">
+              <img src="{{ w.thumb_url }}" alt="{{ cat_names[w.category] }}" loading="lazy" decoding="async">
             {% else %}
               <div class="noimg">{{ '▶' if w.type != 'image' else '' }}</div>
             {% endif %}
             {% if w.type != 'image' %}<span class="play">▶</span>{% endif %}
-            <figcaption><span class="t">{{ w.title }}</span><span class="arrow">↗</span></figcaption>
           </figure>
           {% endfor %}
         </div>
@@ -137,7 +159,7 @@
   <button class="lb-nav prev" aria-label="Previous">‹</button>
   <button class="lb-nav next" aria-label="Next">›</button>
   <div class="lb-stage" id="stage"></div>
-  <div class="lb-cap"><strong id="lbt"></strong><span id="lbc"></span><p id="lbd"></p>
+  <div class="lb-cap"><p id="lbd"></p>
     <a id="lbo" target="_blank" rel="noopener">Open full size ↗</a></div>
 </div>
 

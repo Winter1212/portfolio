@@ -58,3 +58,13 @@ dialog::backdrop{background:rgba(0,0,0,.5)}
 .login-box h1{font-size:22px;margin-bottom:4px}.login-box p{margin-bottom:16px}
 .login-box .btn{width:100%;padding:11px}
 .err{color:#c0392b;font-size:14px}
+
+.tools-ed{margin-bottom:16px}
+.tools-ed .lbl{display:block;font-size:13px;font-weight:600;margin-bottom:8px}
+.toolrow{display:flex;gap:8px;align-items:center;margin-bottom:8px}
+.toolrow .logo{width:44px;height:44px;flex:none;border:1px dashed var(--line);border-radius:10px;display:grid;place-items:center;cursor:pointer;
+  background:var(--bg);color:var(--mute);font-size:20px;overflow:hidden;margin:0}
+.toolrow .logo:hover{border-color:var(--accent);color:var(--accent)}
+.toolrow .logo img{width:100%;height:100%;object-fit:contain}
+.toolrow input[type=text]{margin:0;flex:1}
+.toolrow .x{padding:8px 11px}

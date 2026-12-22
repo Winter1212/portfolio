@@ -72,13 +72,15 @@ CONTENT_TYPES = {
     "jpg": "image/jpeg", "jpeg": "image/jpeg", "png": "image/png",
     "webp": "image/webp", "gif": "image/gif", "avif": "image/avif",
     "mp4": "video/mp4", "mov": "video/quicktime", "m4v": "video/x-m4v",
-    "webm": "video/webm",
+    "webm": "video/webm", "svg": "image/svg+xml",
 }
 PORTRAIT_EXT = {"jpg", "jpeg", "png", "webp"}
+LOGO_EXT = {"png", "jpg", "jpeg", "webp", "svg"}
 CACHE_CONTROL = "public, max-age=31536000, immutable"
 
 KEY_RE = re.compile(r"^works/([0-9a-f]{12})/original\.([a-z0-9]{2,5})$")
 THUMB_RE = re.compile(r"^works/([0-9a-f]{12})/thumb\.jpg$")
+TOOL_RE = re.compile(r"^site/tool-[0-9a-f]{12}\.(png|jpe?g|webp|svg)$")
 PORTRAIT_RE = re.compile(r"^site/portrait-[0-9a-f]{12}\.(jpg|jpeg|png|webp)$")
 
 app = Flask(__name__)
@@ -193,19 +195,34 @@ storage = make_storage()
 # Portfolio data (Neon Postgres)
 # --------------------------------------------------------------------------- #
 DEFAULT_SETTINGS = {
-    "name": "Your Name",
+    "name": "Nith Vannoy",
     "tagline": "Graphic designer · Video editor · Photographer",
-    "about": "Write a few lines about yourself in the admin panel.\n\n"
-             "What you do, who you work with, and how clients can reach you.",
-    "email": "", "phone": "", "location": "", "accent": "#ff5a36",
-    "education": "", "software": "",
+    "about": "I'm a graphic designer, video editor and photographer based in Phnom Penh, Cambodia.\n\n"
+             "I hold a Bachelor's degree in Information Technology and have spent years teaching graphic "
+             "design and video production, helping students master professional software and bridging "
+             "English and Khmer.\n\n"
+             "I enjoy turning ideas into strong visuals, motion and photography.",
+    "email": "Vannoynith12@gmail.com", "phone": "096 37 30 734", "location": "Phnom Penh, Cambodia",
+    "accent": "#ff5a36",
+    "education": "Bachelor's Degree of Information Technology — National University of Management\n"
+                 "High School Diploma (Grade 12) — Methodist Highschool Cambodia",
+    "experience": "2022-2026 | CITO Computer Center | Teacher & Translator | Taught graphic design and video "
+                  "production (Photoshop, Illustrator, Premiere Pro, After Effects, Blender 3D) and translated "
+                  "between English and Khmer so students could work with complex software and learning materials.\n"
+                  "2020-2021 | UCARE Pharma | Stock Clerk | Kept accurate inventory of pharmaceutical and "
+                  "cosmetic products, with organised displays and efficient supply management.",
+    "software": "Adobe Photoshop, Adobe Illustrator, Corel Draw, Adobe Premiere Pro, Adobe After Effects, "
+                "Cartoon Animator, Blender 3D",
+    "tools": None,   # list of {name, logo_key}; when unset the comma list above is used
+    "languages": "Khmer : Mother tongue\nEnglish : Good",
     "interests": "Learning, Researching, Skill development, Photography, Video capture",
     "instagram": "", "behance": "", "youtube": "", "facebook": "",
-    "linkedin": "", "tiktok": "", "website": "",
+    "linkedin": "", "tiktok": "", "website": "https://vannoynith.github.io/nithvannoy-cv/",
     "portrait_key": "",
 }
 TEXT_LIMITS = {"name": 80, "tagline": 160, "about": 4000, "email": 120, "location": 80,
-               "phone": 40, "education": 2000, "software": 800, "interests": 600}
+               "phone": 40, "education": 2000, "software": 800, "interests": 600,
+               "experience": 4000, "languages": 400}
 URL_FIELDS = ("instagram", "behance", "youtube", "facebook", "linkedin", "tiktok", "website")
 
 DATABASE_URL = os.environ.get("DATABASE_URL", "").strip()
@@ -318,6 +335,14 @@ def clean_url(value):
     return value if parsed.netloc and "." in parsed.netloc else ""
 
 
+def size_int(value):
+    try:
+        n = int(value)
+        return n if 0 < n < 2**40 else None
+    except (TypeError, ValueError):
+        return None
+
+
 def pos_int(value):
     try:
         n = int(value)
@@ -367,9 +392,22 @@ def public_work(w):
     return out
 
 
+def tools_list(s):
+    """Tools as [{name, logo_key}] - from the saved list, else from the comma-separated text."""
+    t = s.get("tools")
+    if isinstance(t, list):
+        items = [{"name": str(x.get("name", "")).strip(), "logo_key": x.get("logo_key") or ""}
+                 for x in t if isinstance(x, dict)]
+    else:
+        items = [{"name": n.strip(), "logo_key": ""} for n in re.split(r"[,\n]", s.get("software") or "")]
+    return [i for i in items if i["name"]][:40]
+
+
 def settings_out(s):
     out = dict(s)
     out["portrait_url"] = storage.url(s["portrait_key"]) if s.get("portrait_key") else None
+    out["tools"] = [dict(i, logo_url=storage.url(i["logo_key"]) if i["logo_key"] else None)
+                    for i in tools_list(s)]
     return out
 
 
@@ -384,15 +422,25 @@ def index():
     counts = {k: sum(1 for w in works if w["category"] == k) for k, _ in CATEGORIES}
     phone_href = re.sub(r"[^0-9+]", "", s.get("phone", ""))
     education = [ln.strip() for ln in s.get("education", "").splitlines() if ln.strip()]
-    software = [t.strip() for t in re.split(r"[,\n]", s.get("software", "")) if t.strip()][:40]
     interests = [t.strip() for t in re.split(r"[,\n]", s.get("interests", "")) if t.strip()][:30]
+    experience = []
+    for ln in s.get("experience", "").splitlines():
+        p = [x.strip() for x in ln.split("|")]
+        if len(p) >= 3 and p[1] and p[2]:
+            experience.append({"when": p[0], "org": p[1], "role": p[2], "text": " | ".join(p[3:]).strip()})
+    languages = []
+    for ln in s.get("languages", "").splitlines():
+        name, _, level = ln.partition(":")
+        if name.strip():
+            languages.append({"name": name.strip(), "level": level.strip()})
     og = next((w["thumb_url"] for w in works if w["thumb_url"]), None)
     if og and og.startswith("/"):
         og = request.url_root.rstrip("/") + og
     return render_template(
         "index.html", s=s, works=works, categories=CATEGORIES, cat_names=CAT_NAMES,
         counts=counts, portrait=settings_out(s)["portrait_url"], og_image=og,
-        phone_href=phone_href, education=education, software=software, interests=interests,
+        phone_href=phone_href, education=education, tools=settings_out(s)["tools"], experience=experience,
+        languages=languages, interests=interests,
         year=datetime.now().year)
 
 
@@ -510,7 +558,7 @@ def presign():
     kind = b.get("kind", "work")
     name = str(b.get("filename", ""))
     ext = name.rsplit(".", 1)[-1].lower() if "." in name else ""
-    size = pos_int(b.get("size")) or 0
+    size = size_int(b.get("size")) or 0
     if size > MAX_UPLOAD_MB * 1024 * 1024:
         return fail(f"File is larger than {MAX_UPLOAD_MB} MB.", 413)
 
@@ -525,6 +573,13 @@ def presign():
         if ext not in PORTRAIT_EXT:
             return fail("Portrait must be a JPG, PNG or WebP image.")
         out["key"] = f"site/portrait-{wid}.{ext}"
+        out["upload"] = storage.upload_target(out["key"], CONTENT_TYPES[ext])
+    elif kind == "toollogo":
+        if ext not in LOGO_EXT:
+            return fail("Logo must be PNG, SVG, JPG or WebP.")
+        if size > 3 * 1024 * 1024:
+            return fail("Logo is larger than 3 MB.", 413)
+        out["key"] = f"site/tool-{wid}.{ext}"
         out["upload"] = storage.upload_target(out["key"], CONTENT_TYPES[ext])
     elif kind != "cover":
         return fail("Unknown upload kind.")
@@ -541,7 +596,7 @@ def local_upload(key):
     """Only used in local test mode (no R2): receives the file instead of R2."""
     if storage.mode != "local":
         abort(404)
-    if not (KEY_RE.match(key) or THUMB_RE.match(key) or PORTRAIT_RE.match(key)):
+    if not (KEY_RE.match(key) or THUMB_RE.match(key) or PORTRAIT_RE.match(key) or TOOL_RE.match(key)):
         return fail("Bad file name.")
     path = storage.path(key)
     path.parent.mkdir(parents=True, exist_ok=True)
@@ -598,7 +653,7 @@ def create_work():
         if thumb_match and thumb_match.group(1) != m.group(1):
             thumb_key = None
         work.update(id=m.group(1), type="video" if m.group(2) in VIDEO_EXT else "image",
-                    key=key, thumb_key=thumb_key, size=pos_int(b.get("size")),
+                    key=key, thumb_key=thumb_key, size=size_int(b.get("size")),
                     width=pos_int(b.get("width")), height=pos_int(b.get("height")))
 
     try:
@@ -684,6 +739,22 @@ def update_settings():
     for k in URL_FIELDS:
         if k in b:
             new[k] = clean_url(b[k])
+    if "tools" in b:
+        raw = b["tools"]
+        if not isinstance(raw, list):
+            return fail("Bad tools list.")
+        tools = []
+        for x in raw[:40]:
+            if not isinstance(x, dict):
+                continue
+            name = clean(x.get("name"), 60)
+            if not name:
+                continue
+            lk = x.get("logo_key") or ""
+            if lk and not (TOOL_RE.match(lk) and storage.exists(lk)):
+                return fail(f"Logo for {name} was not found - upload it again.")
+            tools.append({"name": name, "logo_key": lk})
+        new["tools"] = tools
     if "portrait_key" in b:
         pk = b["portrait_key"] or ""
         if pk and not (PORTRAIT_RE.match(pk) and storage.exists(pk)):
@@ -699,6 +770,10 @@ def update_settings():
     invalidate()
     if "portrait_key" in new and old.get("portrait_key") and old["portrait_key"] != new["portrait_key"]:
         storage.delete([old["portrait_key"]])
+    if "tools" in new:
+        gone = {i["logo_key"] for i in tools_list(old) if i["logo_key"]} - \
+               {i["logo_key"] for i in new["tools"] if i["logo_key"]}
+        storage.delete(sorted(gone))
     result = dict(DEFAULT_SETTINGS)
     result.update(merged)
     return jsonify(settings=settings_out(result))
