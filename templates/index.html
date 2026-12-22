@@ -5,49 +5,69 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>{{ s.name }} — {{ s.tagline }}</title>
 <meta name="description" content="{{ s.tagline }}. Portfolio of {{ s.name }}.">
+<meta name="theme-color" content="#0b0b0d">
 <meta property="og:title" content="{{ s.name }} — Portfolio">
 <meta property="og:description" content="{{ s.tagline }}">
 {% if og_image %}<meta property="og:image" content="{{ og_image }}">{% endif %}
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,600&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="{{ url_for('static', filename='site.css') }}">
 <style>:root{--accent: {{ s.accent }};}</style>
 </head>
 <body>
+<div class="glow" aria-hidden="true"></div>
 
 <header class="nav">
-  <a class="brand" href="#top">{{ s.name }}</a>
+  <a class="brand" href="#top"><span class="dot"></span>{{ s.name }}</a>
   <nav>
     {% for key, label in categories %}{% if counts[key] %}<a href="#sec-{{ key }}">{{ label }}</a>{% endif %}{% endfor %}
     <a href="#about">About</a>
-    <a href="#contact">Contact</a>
+    <a class="cta" href="#contact">Contact</a>
   </nav>
 </header>
 
+<!-- PROFILE (top) -->
 <section class="hero" id="top">
-  <p class="eyebrow">Portfolio</p>
-  <h1>{{ s.name }}</h1>
-  <p class="tagline">{{ s.tagline }}</p>
-  <div class="hero-cats">
-    {% for key, label in categories %}
-      {% if counts[key] %}<a href="#sec-{{ key }}">{{ label }} <sup>{{ counts[key] }}</sup></a>{% endif %}
-    {% endfor %}
+  <div class="portrait-wrap reveal">
+    {% if portrait %}
+      <img class="portrait" src="{{ portrait }}" alt="{{ s.name }}" fetchpriority="high">
+    {% else %}
+      <div class="portrait ph">{{ s.name[:1] }}</div>
+    {% endif %}
+  </div>
+  <div class="hero-text reveal">
+    <p class="eyebrow"><span class="pulse"></span> Portfolio</p>
+    <h1>{{ s.name }}</h1>
+    <p class="tagline">{{ s.tagline }}</p>
+    {% set first = s.about.split('\n\n')[0] %}
+    <p class="lead">{{ first }}</p>
+    <div class="hero-actions">
+      {% if works %}<a class="btn-main" href="#work">View my work ↓</a>{% endif %}
+      <a class="btn-ghost" href="#contact">Get in touch</a>
+    </div>
+    <div class="hero-cats">
+      {% for key, label in categories %}
+        {% if counts[key] %}<a href="#sec-{{ key }}"><b>{{ '%02d' % counts[key] }}</b> {{ label }}</a>{% endif %}
+      {% endfor %}
+    </div>
   </div>
 </section>
 
+<!-- WORKS -->
 <main id="work">
   {% if works %}
     {% for key, label in categories %}
       {% if counts[key] %}
       <section class="sec" id="sec-{{ key }}">
-        <div class="sec-head">
+        <div class="sec-head reveal">
+          <span class="n">{{ '%02d' % loop.index }}</span>
           <h2>{{ label }}</h2>
-          <span class="n">{{ '%02d' % counts[key] }}</span>
+          <span class="count">{{ counts[key] }} {{ 'work' if counts[key] == 1 else 'works' }}</span>
         </div>
         <div class="grid">
           {% for w in works if w.category == key %}
-          <figure class="card" data-cat="{{ w.category }}" data-i="{{ works.index(w) }}" tabindex="0"
+          <figure class="card reveal" data-cat="{{ w.category }}" data-i="{{ works.index(w) }}" tabindex="0"
                   {% if w.width and w.height %}style="aspect-ratio: {{ w.width }} / {{ w.height }}"{% endif %}>
             {% if w.thumb_url %}
               <img src="{{ w.thumb_url }}" alt="{{ w.title }}" loading="lazy" decoding="async">
@@ -55,7 +75,7 @@
               <div class="noimg">{{ '▶' if w.type != 'image' else '' }}</div>
             {% endif %}
             {% if w.type != 'image' %}<span class="play">▶</span>{% endif %}
-            <figcaption><span class="t">{{ w.title }}</span></figcaption>
+            <figcaption><span class="t">{{ w.title }}</span><span class="arrow">↗</span></figcaption>
           </figure>
           {% endfor %}
         </div>
@@ -67,12 +87,14 @@
   {% endif %}
 </main>
 
+<!-- ABOUT -->
 <section class="about" id="about">
-  <div class="about-in">
-    {% if portrait %}<img class="portrait" src="{{ portrait }}" alt="{{ s.name }}" loading="lazy">{% endif %}
+  <div class="about-in reveal">
     <div>
       <p class="eyebrow">About</p>
       <h2>Hello, I'm {{ s.name.split(' ')[0] }}.</h2>
+    </div>
+    <div>
       <div class="bio">{% for p in s.about.split('\n\n') %}<p>{{ p }}</p>{% endfor %}</div>
       <ul class="skills">
         {% for key, label in categories %}<li>{{ label }}</li>{% endfor %}
@@ -81,15 +103,18 @@
   </div>
 </section>
 
+<!-- CONTACT -->
 <section class="contact" id="contact">
-  <p class="eyebrow">Contact</p>
-  <h2>Let's work together.</h2>
-  {% if s.email %}<a class="mail" href="mailto:{{ s.email }}">{{ s.email }}</a>{% endif %}
-  {% if s.location %}<p class="loc">{{ s.location }}</p>{% endif %}
-  <div class="socials">
-    {% for k in ['instagram','behance','youtube','facebook','linkedin','tiktok','website'] %}
-      {% if s[k] %}<a href="{{ s[k] }}" target="_blank" rel="noopener noreferrer">{{ k|capitalize }}</a>{% endif %}
-    {% endfor %}
+  <div class="contact-card reveal">
+    <p class="eyebrow">Contact</p>
+    <h2>Let's create something together.</h2>
+    {% if s.email %}<a class="mail" href="mailto:{{ s.email }}">{{ s.email }}</a>{% endif %}
+    {% if s.location %}<p class="loc">📍 {{ s.location }}</p>{% endif %}
+    <div class="socials">
+      {% for k in ['instagram','behance','youtube','facebook','linkedin','tiktok','website'] %}
+        {% if s[k] %}<a href="{{ s[k] }}" target="_blank" rel="noopener noreferrer">{{ k|capitalize }}</a>{% endif %}
+      {% endfor %}
+    </div>
   </div>
 </section>
 

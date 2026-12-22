@@ -72,4 +72,14 @@
     const d = e.changedTouches[0].clientX - sx;
     if (Math.abs(d) > 60) show(pos + (d < 0 ? 1 : -1));
   });
+
+  // scroll-in animation (content stays visible if JS or IntersectionObserver is missing)
+  const rev = document.querySelectorAll('.reveal');
+  if ('IntersectionObserver' in window) {
+    document.documentElement.classList.add('js');
+    const io = new IntersectionObserver(es => es.forEach(e => {
+      if (e.isIntersecting) { e.target.classList.add('in'); io.unobserve(e.target); }
+    }), { rootMargin: '0px 0px -6% 0px', threshold: 0.05 });
+    rev.forEach(el => io.observe(el));
+  }
 })();
