@@ -1,25 +1,10 @@
 (function () {
   const works = JSON.parse(document.getElementById('works-data').textContent);
   const cards = [...document.querySelectorAll('.card')];
-  const chips = [...document.querySelectorAll('.chip')];
   const lb = document.getElementById('lb');
   const stage = document.getElementById('stage');
-  let visible = [];   // indexes of works currently shown by the filter
+  let visible = [];   // indexes of the works in the section being viewed
   let pos = 0;
-
-  function applyFilter(f) {
-    chips.forEach(c => c.classList.toggle('active', c.dataset.filter === f));
-    visible = [];
-    cards.forEach(c => {
-      const show = f === 'all' || c.dataset.cat === f;
-      c.classList.toggle('hide', !show);
-      if (show) visible.push(+c.dataset.i);
-    });
-  }
-  chips.forEach(c => c.addEventListener('click', () => applyFilter(c.dataset.filter)));
-  document.querySelectorAll('[data-jump]').forEach(a =>
-    a.addEventListener('click', () => applyFilter(a.dataset.jump)));
-  applyFilter('all');
 
   function show(p) {
     pos = (p + visible.length) % visible.length;
@@ -54,6 +39,8 @@
     lb.querySelector('.prev').hidden = lb.querySelector('.next').hidden = !many;
   }
   function open(i) {
+    const cat = works[i].category;
+    visible = cards.filter(c => c.dataset.cat === cat).map(c => +c.dataset.i);
     const p = visible.indexOf(i);
     if (p < 0) return;
     lb.hidden = false;

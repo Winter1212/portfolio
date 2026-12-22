@@ -60,9 +60,9 @@ ADMIN_PATH = re.sub(r"[^A-Za-z0-9_-]", "", os.environ.get("ADMIN_PATH", "admin")
 MAX_UPLOAD_MB = int(os.environ.get("MAX_UPLOAD_MB", "2048"))
 
 CATEGORIES = [
-    ("graphic", "Graphic Design"),
-    ("video", "Video Editing"),
+    ("graphic", "Design"),
     ("photo", "Photography"),
+    ("video", "Video"),
 ]
 CAT_NAMES = dict(CATEGORIES)
 

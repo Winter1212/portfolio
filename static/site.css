@@ -28,7 +28,7 @@ sup{font-size:.62em;color:var(--mute);margin-left:2px}
 .hero-cats a{border:1px solid var(--line);padding:6px 14px;border-radius:99px;text-decoration:none;font-size:14px}
 .hero-cats a:hover{border-color:var(--accent);color:var(--accent)}
 
-main{max-width:1280px;margin:auto;padding:0 24px 40px}
+main{max-width:1280px;margin:auto;padding:0 24px 40px;scroll-margin-top:60px}
 .filters{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:26px;scroll-margin-top:80px}
 .chip{font:500 14px var(--sans);padding:8px 16px;border-radius:99px;border:1px solid var(--line);
   background:transparent;color:var(--ink);cursor:pointer;transition:.15s}
@@ -92,3 +92,9 @@ footer{text-align:center;color:var(--mute);font-size:13px;padding:0 24px 36px}
 .lb-nav{top:50%;transform:translateY(-50%);font-size:28px;padding-bottom:4px}
 .prev{left:14px}.next{right:14px}
 @media (max-width:640px){.lb-stage{padding:56px 8px 8px}.lb-nav{top:auto;bottom:14px;transform:none}}
+
+/* work sections */
+.sec{padding-top:clamp(28px,5vw,56px);scroll-margin-top:60px}
+.sec-head{display:flex;align-items:baseline;gap:14px;border-bottom:1px solid var(--line);padding-bottom:12px;margin-bottom:22px}
+.sec-head h2{margin:0}
+.sec-head .n{font:600 14px var(--serif);color:var(--accent)}
