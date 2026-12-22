@@ -197,12 +197,15 @@ DEFAULT_SETTINGS = {
     "tagline": "Graphic designer · Video editor · Photographer",
     "about": "Write a few lines about yourself in the admin panel.\n\n"
              "What you do, who you work with, and how clients can reach you.",
-    "email": "", "location": "", "accent": "#ff5a36",
+    "email": "", "phone": "", "location": "", "accent": "#ff5a36",
+    "education": "", "software": "",
+    "interests": "Learning, Researching, Skill development, Photography, Video capture",
     "instagram": "", "behance": "", "youtube": "", "facebook": "",
     "linkedin": "", "tiktok": "", "website": "",
     "portrait_key": "",
 }
-TEXT_LIMITS = {"name": 80, "tagline": 160, "about": 4000, "email": 120, "location": 80}
+TEXT_LIMITS = {"name": 80, "tagline": 160, "about": 4000, "email": 120, "location": 80,
+               "phone": 40, "education": 2000, "software": 800, "interests": 600}
 URL_FIELDS = ("instagram", "behance", "youtube", "facebook", "linkedin", "tiktok", "website")
 
 DATABASE_URL = os.environ.get("DATABASE_URL", "").strip()
@@ -379,12 +382,17 @@ def index():
     s = data["settings"]
     works = [public_work(w) for w in data["works"]]
     counts = {k: sum(1 for w in works if w["category"] == k) for k, _ in CATEGORIES}
+    phone_href = re.sub(r"[^0-9+]", "", s.get("phone", ""))
+    education = [ln.strip() for ln in s.get("education", "").splitlines() if ln.strip()]
+    software = [t.strip() for t in re.split(r"[,\n]", s.get("software", "")) if t.strip()][:40]
+    interests = [t.strip() for t in re.split(r"[,\n]", s.get("interests", "")) if t.strip()][:30]
     og = next((w["thumb_url"] for w in works if w["thumb_url"]), None)
     if og and og.startswith("/"):
         og = request.url_root.rstrip("/") + og
     return render_template(
         "index.html", s=s, works=works, categories=CATEGORIES, cat_names=CAT_NAMES,
         counts=counts, portrait=settings_out(s)["portrait_url"], og_image=og,
+        phone_href=phone_href, education=education, software=software, interests=interests,
         year=datetime.now().year)
 
 
@@ -666,6 +674,8 @@ def reorder():
 def update_settings():
     b = request.get_json(silent=True) or {}
     new = {k: clean(b[k], n) for k, n in TEXT_LIMITS.items() if k in b}
+    if "phone" in new:
+        new["phone"] = re.sub(r"[^0-9+()\-.\s]", "", new["phone"]).strip()
     if "name" in new and not new["name"]:
         new["name"] = DEFAULT_SETTINGS["name"]
     if "accent" in b:

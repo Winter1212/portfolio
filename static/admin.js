@@ -196,7 +196,7 @@
 
   // ---------- settings ----------
   const sf = $('#settings');
-  const FIELDS = ['name', 'tagline', 'about', 'email', 'location', 'accent', 'instagram', 'behance', 'youtube', 'facebook', 'linkedin', 'tiktok', 'website'];
+  const FIELDS = ['name', 'tagline', 'about', 'email', 'phone', 'education', 'software', 'interests', 'location', 'accent', 'instagram', 'behance', 'youtube', 'facebook', 'linkedin', 'tiktok', 'website'];
   function fillSettings() {
     FIELDS.forEach(k => (sf.elements[k].value = state.settings[k] || ''));
     $('#portrait-img').src = state.settings.portrait_url || 'data:image/gif;base64,R0lGODlhAQABAAAAACH5BAEKAAEALAAAAAABAAEAAAICTAEAOw==';

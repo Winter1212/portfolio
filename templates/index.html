@@ -19,7 +19,7 @@
 <div class="glow" aria-hidden="true"></div>
 
 <header class="nav">
-  <a class="brand" href="#top"><span class="dot"></span>{{ s.name }}</a>
+  <a class="brand" href="#top">{{ s.name }}</a>
   <nav>
     {% for key, label in categories %}{% if counts[key] %}<a href="#sec-{{ key }}">{{ label }}</a>{% endif %}{% endfor %}
     <a href="#about">About</a>
@@ -37,11 +37,9 @@
     {% endif %}
   </div>
   <div class="hero-text reveal">
-    <p class="eyebrow"><span class="pulse"></span> Portfolio</p>
+    <p class="eyebrow">Portfolio</p>
     <h1>{{ s.name }}</h1>
     <p class="tagline">{{ s.tagline }}</p>
-    {% set first = s.about.split('\n\n')[0] %}
-    <p class="lead">{{ first }}</p>
     <div class="hero-actions">
       {% if works %}<a class="btn-main" href="#work">View my work ↓</a>{% endif %}
       <a class="btn-ghost" href="#contact">Get in touch</a>
@@ -50,6 +48,35 @@
       {% for key, label in categories %}
         {% if counts[key] %}<a href="#sec-{{ key }}"><b>{{ '%02d' % counts[key] }}</b> {{ label }}</a>{% endif %}
       {% endfor %}
+    </div>
+  </div>
+</section>
+
+<!-- ABOUT -->
+<section class="about" id="about">
+  <div class="about-in reveal">
+    <div>
+      <p class="eyebrow">About</p>
+      <h2>Hello, I'm {{ s.name.split(' ')[0] }}.</h2>
+    </div>
+    <div>
+      <div class="bio">{% for p in s.about.split('\n\n') %}<p>{{ p }}</p>{% endfor %}</div>
+      {% if education %}
+      <h3 class="sub">Education</h3>
+      <ul class="edu">{% for e in education %}<li>{{ e }}</li>{% endfor %}</ul>
+      {% endif %}
+      {% if software %}
+      <h3 class="sub">Software &amp; tools</h3>
+      <ul class="tools">{% for t in software %}<li>{{ t }}</li>{% endfor %}</ul>
+      {% endif %}
+      {% if interests %}
+      <h3 class="sub">Interests</h3>
+      <ul class="interests">{% for t in interests %}<li>{{ t }}</li>{% endfor %}</ul>
+      {% endif %}
+      <h3 class="sub">Services</h3>
+      <ul class="skills">
+        {% for key, label in categories %}<li>{{ label }}</li>{% endfor %}
+      </ul>
     </div>
   </div>
 </section>
@@ -87,28 +114,13 @@
   {% endif %}
 </main>
 
-<!-- ABOUT -->
-<section class="about" id="about">
-  <div class="about-in reveal">
-    <div>
-      <p class="eyebrow">About</p>
-      <h2>Hello, I'm {{ s.name.split(' ')[0] }}.</h2>
-    </div>
-    <div>
-      <div class="bio">{% for p in s.about.split('\n\n') %}<p>{{ p }}</p>{% endfor %}</div>
-      <ul class="skills">
-        {% for key, label in categories %}<li>{{ label }}</li>{% endfor %}
-      </ul>
-    </div>
-  </div>
-</section>
-
 <!-- CONTACT -->
 <section class="contact" id="contact">
   <div class="contact-card reveal">
     <p class="eyebrow">Contact</p>
     <h2>Let's create something together.</h2>
     {% if s.email %}<a class="mail" href="mailto:{{ s.email }}">{{ s.email }}</a>{% endif %}
+    {% if s.phone and phone_href %}<a class="tel" href="tel:{{ phone_href }}">{{ s.phone }}</a>{% endif %}
     {% if s.location %}<p class="loc">📍 {{ s.location }}</p>{% endif %}
     <div class="socials">
       {% for k in ['instagram','behance','youtube','facebook','linkedin','tiktok','website'] %}
